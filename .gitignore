@@ -1,0 +1,11 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+data/*.db
+data/chroma/
+data/memories.md
+exports/*
+!exports/.gitkeep
+*.log
