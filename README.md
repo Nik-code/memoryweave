@@ -1,45 +1,54 @@
-# chat_memory
+# MemoryWeave
 
-Turn exported WhatsApp chats into a local memory archive.
+Turn exported chats into searchable memories, structured notes, and local embeddings.
 
-Drop your exported `.txt` chats into one folder, run one command, and the tool
-will:
+MemoryWeave takes chat exports you already own and turns them into a local memory workspace. Drop `.txt` exports into one folder, run one command, and it builds a clean SQLite message archive, a Chroma embedding index, and an organized `memories.md` file.
 
-- import every chat into a clean SQLite database
-- normalize timestamps and message metadata
-- build a local Chroma embedding index
-- generate an organized `memories.md` summary from the chat history
+It works only with exported chat files. There is no WhatsApp Web automation, no live scraping, and no unofficial messaging API dependency.
 
-This project works only with chat exports you create yourself. It does not use
-WhatsApp Web, browser automation, or unofficial live APIs.
+## What It Does
 
-## What gets created
+- Imports exported chats into a normalized SQLite database
+- Cleans timestamps and message metadata
+- Builds local embeddings for retrieval and semantic search
+- Extracts organized memory notes into markdown
+- Includes an optional local Streamlit Q&A viewer
 
-Running the pipeline creates local outputs in `data/`:
+## Output
 
-- `messages.db` - normalized SQLite archive of imported messages
-- `chroma/` - vector store built from the archived messages
-- `memories.md` - LLM-generated memory notes organized by chat
+Running the pipeline creates these local artifacts inside `data/`:
 
-The raw exports and generated outputs are gitignored.
+- `messages.db` - normalized message archive
+- `chroma/` - local vector index
+- `memories.md` - structured memory summary generated from the chats
 
-## Setup
+Raw exports and generated outputs are gitignored by default.
+
+## Quick Start
 
 ```bash
-cd chat_memory
 uv venv
 source .venv/bin/activate
 uv pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Set at least:
+Add your key:
 
 ```bash
 OPENROUTER_API_KEY=your_key_here
 ```
 
-Optional model settings:
+Then:
+
+1. Put exported WhatsApp `.txt` files in `exports/`
+2. Run `python build_archive.py`
+
+That is the main workflow.
+
+## Model Configuration
+
+You can override the default models in `.env`:
 
 ```bash
 OPENROUTER_MODEL=google/gemini-2.0-flash-001
@@ -47,20 +56,9 @@ OPENROUTER_MEMORY_MODEL=google/gemini-2.0-flash-001
 OPENROUTER_EMBED_MODEL=openai/text-embedding-3-small
 ```
 
-## Simple pipeline
+## Optional Commands
 
-1. Put exported WhatsApp `.txt` files in `exports/`
-2. Run:
-
-```bash
-python build_archive.py
-```
-
-That is the main public workflow.
-
-## Optional commands
-
-Import a single chat:
+Import one chat manually:
 
 ```bash
 python import_chat.py /path/to/_chat.txt --name "Optional label"
@@ -72,34 +70,34 @@ Rebuild embeddings only:
 python embed.py
 ```
 
-Regenerate the organized memory file only:
+Regenerate the memory notes only:
 
 ```bash
 python memories.py
 ```
 
-Open the optional local Q&A UI:
+Open the local Q&A app:
 
 ```bash
 streamlit run app.py
 ```
 
-## Repo structure
+## Repo Layout
 
 ```text
-chat_memory/
-├── exports/         # your raw .txt exports (gitignored)
-├── data/            # generated archive outputs (gitignored)
-├── build_archive.py # one-command pipeline
-├── import_chat.py   # single-file importer
+memoryweave/
+├── exports/         # raw .txt exports, gitignored
+├── data/            # generated outputs, gitignored
+├── build_archive.py # one-command workflow
+├── import_chat.py   # single-export importer
 ├── embed.py         # embedding rebuild step
-├── memories.py      # organized markdown memory extraction
-└── app.py           # optional Streamlit explorer
+├── memories.py      # markdown memory extraction
+└── app.py           # optional Streamlit viewer
 ```
 
 ## Privacy
 
-This repo is safe to publish only if you keep it code-only.
+This repository is intended to stay code-only.
 
 Do not commit:
 
